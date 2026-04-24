@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "name": "practice_app",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "practice_app (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "practice_app (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "practice_app (Flutter)",
+            "program": "lib/page2.dart",
+            "request": "launch",
+            "type": "dart"
+        }
+    ]
+}
