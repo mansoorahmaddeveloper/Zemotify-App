@@ -1,692 +1,3 @@
-// import 'package:flutter/material.dart';
-// import 'package:practice_app/Widgets/task_listview.dart';
-// import 'package:practice_app/Widgets/task_boardview.dart';
-// import 'package:practice_app/Models/workspace_model.dart';
-//
-//
-// class AssignedMe extends StatefulWidget {
-//   final Workspace workspace;
-//   const AssignedMe({super.key, required this.workspace});
-//
-//
-//   @override
-//   State<AssignedMe> createState() => _AssignedMeState();
-// }
-//
-// class _AssignedMeState extends State<AssignedMe> {
-//   int selectedIndex = 1; // 1 = My Tasks (default active page)
-//   String? selectedProject;
-//   String? selectedTeam;
-//   String? selectedPriority;
-//   int getFilterCount() {
-//     int count = 0;
-//
-//     if (selectedProject != null) count++;
-//     if (selectedTeam != null) count++;
-//     if (selectedPriority != null) count++;
-//
-//     return count;
-//   }
-//   bool isBoardView = true; //
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       // backgroundColor: Colors.white,
-//       appBar: AppBar(
-//         title: Padding(
-//           padding: const EdgeInsets.all(8.0),
-//           child: Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               Icon(
-//                 Icons.arrow_back_ios_new,
-//                 size: 20,
-//                 color: Color.fromRGBO(54, 65, 83, 1),
-//               ),
-//               Padding(
-//                 padding: const EdgeInsets.all(10),
-//                 child: Row(
-//                   mainAxisAlignment: MainAxisAlignment.center,
-//                   children: [
-//                     Image(
-//                       image: AssetImage('assets/images/proschool_purple.png'),
-//                       width: 30,
-//                       height: 30,
-//                       // color: Color.fromRGBO(79, 57, 246, 1),
-//                     ),
-//                     SizedBox(width: 11),
-//                     Text("Pro School"),
-//                   ],
-//                 ),
-//               ),
-//               Icon(
-//                 Icons.menu,
-//                 size: 20,
-//                 color: Color.fromRGBO(54, 65, 83, 1),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//       body: Padding(
-//         padding: const EdgeInsets.all(8.0),
-//         child: Column(
-//           children: [
-//             // Header
-//             ListTile(
-//               title: Text(
-//                 'Assigned To Me',
-//                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-//               ),
-//               subtitle: Text('Track tasks assigned to you'),
-//             ),
-//
-//             Container(
-//               decoration: BoxDecoration(
-//                 borderRadius: BorderRadius.circular(15),
-//                 color: Color.fromRGBO(255, 255, 255, 1.0),
-//                 border: Border.all(color: Color.fromRGBO(10, 10, 10, 0.5)),
-//               ),
-//               margin: EdgeInsets.all(10),
-//               padding: EdgeInsets.only(left: 5, top: 3, bottom: 3),
-//               child: Row(
-//                 children: [
-//                   Icon(
-//                     Icons.search,
-//                     color: Color.fromRGBO(10, 10, 10, 0.5),
-//                     size: 29,
-//                   ),
-//                   SizedBox(width: 5),
-//                   Expanded(
-//                     child: TextField(
-//                       decoration: InputDecoration(
-//                         hintText: 'Search Tasks..',
-//                         hintStyle: TextStyle(
-//                           color: Color.fromRGBO(10, 10, 10, 0.5),
-//                           fontSize: 22,
-//                         ),
-//                         border: InputBorder.none,
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//             SizedBox(height: 10),
-//             // Toggle Buttons
-//             Padding(
-//               padding: const EdgeInsets.symmetric(horizontal: 12),
-//               child: Row(
-//                 children: [
-//                   Expanded(
-//                     child: Container(
-//                       padding: const EdgeInsets.all(5),
-//                       decoration: BoxDecoration(
-//                         color: Color.fromRGBO(243, 244, 246, 1),
-//                         borderRadius: BorderRadius.circular(15),
-//                       ),
-//                       child: Row(
-//                         children: [
-//                           Expanded(
-//                             child: GestureDetector(
-//                               onTap: () {
-//                                 setState(() {
-//                                   isBoardView = true;
-//                                 });
-//                               },
-//                               child: Container(
-//                                 padding:
-//                                 const EdgeInsets.symmetric(vertical: 10),
-//                                 decoration: BoxDecoration(
-//                                   color: isBoardView
-//                                       ? Colors.white
-//                                       : Colors.transparent,
-//                                   borderRadius:
-//                                   BorderRadius.circular(12),
-//                                 ),
-//                                 child: Row(
-//                                   mainAxisAlignment:
-//                                   MainAxisAlignment.center,
-//                                   children: [
-//                                     Icon(Icons.grid_view,
-//                                         color: isBoardView
-//                                             ? Colors.blue
-//                                             : Colors.black54),
-//                                     const SizedBox(width: 5),
-//                                     Text("Board",
-//                                         style: TextStyle(
-//                                             color: isBoardView
-//                                                 ? Colors.blue
-//                                                 : Colors.black54)),
-//                                   ],
-//                                 ),
-//                               ),
-//                             ),
-//                           ),
-//                           Expanded(
-//                             child: GestureDetector(
-//                               onTap: () {
-//                                 setState(() {
-//                                   isBoardView = false;
-//                                 });
-//                               },
-//                               child: Container(
-//                                 padding:
-//                                 const EdgeInsets.symmetric(vertical: 10),
-//                                 decoration: BoxDecoration(
-//                                   color: !isBoardView
-//                                       ? Colors.white
-//                                       : Colors.transparent,
-//                                   borderRadius:
-//                                   BorderRadius.circular(12),
-//                                 ),
-//                                 child: Row(
-//                                   mainAxisAlignment:
-//                                   MainAxisAlignment.center,
-//                                   children: [
-//                                     Icon(Icons.list,
-//                                         color: !isBoardView
-//                                             ? Colors.blue
-//                                             : Colors.black54),
-//                                     const SizedBox(width: 5),
-//                                     Text("List",
-//                                         style: TextStyle(
-//                                             color: !isBoardView
-//                                                 ? Colors.blue
-//                                                 : Colors.black54)),
-//                                   ],
-//                                 ),
-//                               ),
-//                             ),
-//                           ),
-//                           const SizedBox(width: 10),
-//                         ],
-//                       ),
-//                     ),
-//
-//                   ),
-//                   /// Filter Button
-//                   GestureDetector(
-//                     onTap: () {
-//                       showModalBottomSheet(
-//                         context: context,
-//                         backgroundColor: Colors.transparent,
-//                         isScrollControlled: true,
-//                         builder: (context) {
-//                           return StatefulBuilder(
-//                             builder: (context, setState) {
-//                               return Container(
-//                                 margin: const EdgeInsets.fromLTRB(26, 10, 26, 26),
-//                                 decoration: BoxDecoration(
-//                                   color: Colors.white,
-//                                   borderRadius: BorderRadius.circular(20),
-//                                 ),
-//                                 child: Padding(
-//                                   padding: const EdgeInsets.all(26),
-//                                   child: Column(
-//                                     mainAxisSize: MainAxisSize.min,
-//                                     crossAxisAlignment: CrossAxisAlignment.start,
-//                                     children: [
-//
-//                                       /// HEADER (same as yours)
-//                                       Row(
-//                                         children: [
-//                                           Expanded(
-//                                             child: ListTile(
-//                                               contentPadding: EdgeInsets.zero,
-//                                               leading: Container(
-//                                                 padding: const EdgeInsets.all(9),
-//                                                 decoration: BoxDecoration(
-//                                                   color: const Color.fromRGBO(224, 231, 255, 1),
-//                                                   borderRadius: BorderRadius.circular(10),
-//                                                 ),
-//                                                 child: const Icon(Icons.tune,
-//                                                     color: Color.fromRGBO(79, 57, 246, 1)),
-//                                               ),
-//                                               title: const Text('Filter Task',style: TextStyle(fontSize: 22,fontWeight: FontWeight.bold),),
-//                                               subtitle: const Text(
-//                                                   'Refine your task list with advanced filters'),
-//                                             ),
-//                                           ),
-//                                           IconButton(
-//                                             icon: const Icon(Icons.cancel_sharp,color: Color.fromRGBO(153, 161, 175, 1),),
-//                                             onPressed: () => Navigator.pop(context),
-//                                           ),
-//                                         ],
-//                                       ),
-//
-//                                       const SizedBox(height: 20),
-//
-//                                       /// 👉 KEEP YOUR FULL FILTER UI HERE
-//                                       /// (Projects, Teams, Priority EXACT SAME CODE)
-//
-//                                       const Text(
-//                                         'Projects',
-//                                         style: TextStyle(fontWeight: FontWeight.bold),
-//                                       ),
-//                                       const SizedBox(height: 12),
-//
-//                                       Column(
-//                                         children: [
-//                                           Row(
-//                                             children: [
-//                                               Expanded(
-//                                                 child: _projectBox(
-//                                                   label: 'ProSchools',
-//                                                   selected: selectedProject == 'ProSchools',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedProject = 'ProSchools';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                               const SizedBox(width: 10),
-//                                               Expanded(
-//                                                 child: _projectBox(
-//                                                   label: 'Marketing Campaign Q1',
-//                                                   selected: selectedProject == 'Marketing Campaign Q1',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedProject = 'Marketing Campaign Q1';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                             ],
-//                                           ),
-//
-//                                           const SizedBox(height: 10),
-//
-//                                           Row(
-//                                             children: [
-//                                               Expanded(
-//                                                 child: _projectBox(
-//                                                   label: 'Mobile App Development',
-//                                                   selected: selectedProject == 'Mobile App Development',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedProject = 'Mobile App Development';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                               const SizedBox(width: 10),
-//                                               Expanded(
-//                                                 child: _projectBox(
-//                                                   label: 'Internal Tasks & Operations',
-//                                                   selected: selectedProject == 'Internal Tasks & Operations',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedProject = 'Internal Tasks & Operations';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                             ],
-//                                           ),
-//                                         ],
-//                                       ),
-//                                       const SizedBox(height: 20),
-//
-//                                       const Text(
-//                                         'Teams',
-//                                         style: TextStyle(fontWeight: FontWeight.bold),
-//                                       ),
-//                                       const SizedBox(height: 12),
-//
-//                                       Column(
-//                                         children: [
-//
-//                                           /// ROW 1
-//                                           Row(
-//                                             children: [
-//                                               Expanded(
-//                                                 child: _buildSelectableBox(
-//                                                   label: 'proschool.io Website team',
-//                                                   selected: selectedTeam == 'proschool.io Website team',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedTeam = 'proschool.io Website team';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                             ],
-//                                           ),
-//
-//                                           const SizedBox(height: 10),
-//
-//                                           /// ROW 2
-//                                           Row(
-//                                             children: [
-//                                               Expanded(
-//                                                 child: _buildSelectableBox(
-//                                                   label: 'Media Production & Marketing Team',
-//                                                   selected: selectedTeam ==
-//                                                       'Media Production & Marketing Team',
-//                                                   onTap: () {
-//                                                     setState(() {
-//                                                       selectedTeam =
-//                                                       'Media Production & Marketing Team';
-//                                                     });
-//                                                   },
-//                                                 ),
-//                                               ),
-//                                             ],
-//                                           ),
-//                                         ],
-//                                       ),
-//                                       const SizedBox(height: 20),
-//
-//                                       const Text('Priority',
-//                                           style: TextStyle(fontWeight: FontWeight.bold)),
-//
-//                                       const SizedBox(height: 12),
-//
-//                                       Row(
-//                                         children: [
-//                                           Expanded(
-//                                             child: _buildSelectableBox(
-//                                               label: 'High',
-//                                               selected: selectedPriority == 'High',
-//                                               onTap: () {
-//                                                 setState(() {
-//                                                   selectedPriority = 'High';
-//                                                 });
-//                                               },
-//                                             ),
-//                                           ),
-//                                           const SizedBox(width: 12),
-//                                           Expanded(
-//                                             child: _buildSelectableBox(
-//                                               label: 'Medium',
-//                                               selected: selectedPriority == 'Medium',
-//                                               onTap: () {
-//                                                 setState(() {
-//                                                   selectedPriority = 'Medium';
-//                                                 });
-//                                               },
-//                                             ),
-//                                           ),
-//                                           const SizedBox(width: 12),
-//                                           Expanded(
-//                                             child: _buildSelectableBox(
-//                                               label: 'Low',
-//                                               selected: selectedPriority == 'Low',
-//                                               onTap: () {
-//                                                 setState(() {
-//                                                   selectedPriority = 'Low';
-//                                                 });
-//                                               },
-//                                             ),
-//                                           ),
-//                                         ],
-//                                       ),
-//
-//                                       const SizedBox(height: 25),
-//
-//                                       SizedBox(
-//                                         width: double.infinity,
-//                                         child: ElevatedButton(
-//                                           onPressed: () {
-//                                             Navigator.pop(context, {
-//                                               "project": selectedProject,
-//                                               "team": selectedTeam,
-//                                               "priority": selectedPriority,
-//                                             });
-//                                           },
-//                                           child: const Text("Apply Filters"),
-//                                         ),
-//                                       ),
-//                                     ],
-//                                   ),
-//                                 ),
-//                               );
-//                             },
-//                           );
-//                         },
-//                       ).then((result) {
-//                         if (result != null) {
-//                           setState(() {
-//                             selectedProject = result["project"];
-//                             selectedTeam = result["team"];
-//                             selectedPriority = result["priority"];
-//                           });
-//                         }
-//                       });
-//                     },
-//                     child: Stack(
-//                       children: [
-//                         Container(
-//                           margin: const EdgeInsets.all(3),
-//                           padding: const EdgeInsets.all(12),
-//                           decoration: BoxDecoration(
-//                             border: Border.all(color: Colors.grey),
-//                             borderRadius: BorderRadius.circular(15),
-//                           ),
-//                           child: const Icon(Icons.tune),
-//                         ),
-//
-//                         if (getFilterCount() > 0)
-//                           Positioned(
-//                             right: 0,
-//                             top: 0,
-//                             child: Container(
-//                               padding: const EdgeInsets.all(5),
-//                               decoration: const BoxDecoration(
-//                                 color: Colors.blue,
-//                                 shape: BoxShape.circle,
-//                               ),
-//                               child: Text(
-//                                 getFilterCount().toString(), // 👈 AUTO UPDATE
-//                                 style: const TextStyle(
-//                                   color: Colors.white,
-//                                   fontSize: 10,
-//                                 ),
-//                               ),
-//                             ),
-//                           ),
-//                       ],
-//                     ),
-//                   )
-//                 ],
-//               ),
-//             ),
-//
-//             SizedBox(height: 5),
-//
-//             /// 🔹 MAIN CONTENT (FIXED)
-//             Expanded(
-//               child: isBoardView
-//                   ? SingleChildScrollView(
-//                 scrollDirection: Axis.horizontal,
-//                 child: Row(
-//                   children: [
-//                     statusColumn(
-//                       title: "PENDING",
-//                       count: 3,
-//                       tasks: [
-//                         taskCard(
-//                           title: "Generate Thumbnails",
-//                           project: "ProSchool",
-//                           team: "Website team",
-//                           priority: "HIGH",
-//                           time: "0:00",
-//                           user: "A",
-//                           startDate: '1/2/2026',
-//                           endDate: '2/6/2026',
-//                         ),
-//                         taskCard(
-//                           title: "Generate Thumbnails",
-//                           project: "ProSchool",
-//                           team: "Website team",
-//                           priority: "HIGH",
-//                           time: "0:00",
-//                           user: "A",
-//                           startDate: '1/2/2026',
-//                           endDate: '2/6/2026',
-//                         ),
-//                         taskCard(
-//                           title: "Generate Thumbnails",
-//                           project: "ProSchool",
-//                           team: "Website team",
-//                           priority: "HIGH",
-//                           time: "0:00",
-//                           user: "A",
-//                           startDate: '1/2/2026',
-//                           endDate: '2/6/2026',
-//                         ),
-//                       ],
-//                     ),
-//                     statusColumn(
-//                       title: "IN PROGRESS",
-//                       count: 1,
-//                       tasks: [
-//                         taskCard(
-//                           title: "API Integration",
-//                           project: "Internal",
-//                           team: "Dev Team",
-//                           priority: "MEDIUM",
-//                           time: "2:30",
-//                           user: "C",
-//                           startDate: '1/2/2026',
-//                           endDate: '2/6/2026',
-//                         ),
-//                       ],
-//                     ),
-//                   ],
-//                 ),
-//               )
-//                   : SingleChildScrollView(
-//                 scrollDirection: Axis.horizontal, // ⭐ IMPORTANT
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     headerRow(),
-//                     Divider(height: 1),
-//
-//                     taskRow(
-//                       title: "Generate Thumbnails",
-//                       project: "ProSchool",
-//                       team: "proschool.io Website team",
-//                       priority: "HIGH",
-//                       status: "",
-//                       startDate: "1/14/2026",
-//                       endDate: "1/15/2026",
-//                       time: "0:00",
-//                       user: "A",
-//                       userName: "Ahmad",
-//                     ),
-//
-//                     taskRow(
-//                       title: "Design landing page mockups",
-//                       project: "Marketing Campaign Q1",
-//                       team: "Media Production & Marketing Team",
-//                       priority: "HIGH",
-//                       status: "",
-//                       startDate: "2/10/2026",
-//                       endDate: "2/12/2026",
-//                       time: "0:00",
-//                       user: "W",
-//                       userName: "Waleed",
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//
-//             ///  Bottom Navigation
-//             // Container(
-//             //   padding: const EdgeInsets.symmetric(vertical: 12),
-//             //   decoration: const BoxDecoration(
-//             //     border: Border(top: BorderSide(color: Colors.grey, width: 0.3)),
-//             //   ),
-//             //   child: Row(
-//             //     mainAxisAlignment: MainAxisAlignment.spaceAround,
-//             //     children: [
-//             //       bottomItem(icon: Icons.grid_view, label: "Tasks", index: 0),
-//             //       bottomItem(icon: Icons.person, label: "My Tasks", index: 1),
-//             //       bottomItem(icon: Icons.folder, label: "Projects", index: 2),
-//             //       bottomItem(icon: Icons.menu, label: "Menu", index: 3),
-//             //     ],
-//             //   ),
-//             // ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-// Widget _buildSelectableBox({
-//   required String label,
-//   required bool selected,
-//   required VoidCallback onTap,
-// }) {
-//   return GestureDetector(
-//     onTap: onTap,
-//     child: Container(
-//       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-//       alignment: Alignment.center,
-//       decoration: BoxDecoration(
-//         color: selected
-//             ? const Color.fromRGBO(224, 231, 255, 1)
-//             : Colors.white,
-//         borderRadius: BorderRadius.circular(15),
-//         border: Border.all(
-//           color: selected
-//               ? const Color.fromRGBO(79, 57, 246, 1)
-//               : const Color.fromRGBO(209, 213, 220, 1),
-//         ),
-//       ),
-//       child: Text(
-//         label,
-//         textAlign: TextAlign.center,
-//         style: TextStyle(
-//           color: selected
-//               ? const Color.fromRGBO(79, 57, 246, 1)
-//               : Colors.black,
-//           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-//         ),
-//       ),
-//     ),
-//   );
-// }
-// Widget _projectBox({
-//   required String label,
-//   required bool selected,
-//   required VoidCallback onTap,
-// }) {
-//   return GestureDetector(
-//     onTap: onTap,
-//     child: Container(
-//       padding: const EdgeInsets.all(20),
-//       alignment: Alignment.center,
-//       decoration: BoxDecoration(
-//         color: selected
-//             ? const Color.fromRGBO(224, 231, 255, 1)
-//             : Colors.white,
-//         borderRadius: BorderRadius.circular(15),
-//         border: Border.all(
-//           color: selected
-//               ? const Color.fromRGBO(79, 57, 246, 1)
-//               : const Color.fromRGBO(209, 213, 220, 1),
-//         ),
-//       ),
-//       child: Text(
-//         label,
-//         textAlign: TextAlign.center,
-//         style: TextStyle(
-//           color: selected
-//               ? const Color.fromRGBO(79, 57, 246, 1)
-//               : Colors.black,
-//           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-//         ),
-//       ),
-//     ),
-//   );
-// }
 
 import 'package:flutter/material.dart';
 import 'package:practice_app/create_task.dart';
@@ -695,9 +6,23 @@ import 'package:practice_app/Widgets/task_boardview.dart';
 import 'package:practice_app/workspace.dart';
 import 'package:practice_app/Models/workspace_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-
-
-
+import 'package:practice_app/data/task_data.dart';
+import 'package:practice_app/services/workspace_service.dart';
+// void main() {
+//   runApp(
+//     MaterialApp(
+//       home: TaskScreen(
+//         workspace: Workspace(
+//           id: "1",
+//           title: "Demo Workspace",
+//           description: "",
+//           image: "",
+//         ),
+//       ),
+//     ),
+//   );
+// }
+import 'package:practice_app/Widgets/task_boardview.dart';
 class AssignedMe extends StatefulWidget {
   final Workspace workspace;
 
@@ -708,9 +33,10 @@ class AssignedMe extends StatefulWidget {
 }
 
 class _AssignedMeState extends State<AssignedMe> {
+  // first change
+
   List tasks = [];
   List filteredTasks = [];
-
   Future<void> fetchTasks() async {
     final workspaceId = widget.workspace.id;
 
@@ -744,6 +70,7 @@ class _AssignedMeState extends State<AssignedMe> {
   }
 
   @override
+  //2nd change
   void initState() {
     super.initState();
     filteredTasks = tasks;
@@ -794,7 +121,6 @@ class _AssignedMeState extends State<AssignedMe> {
   List getTasksByStatus(String status) {
     return filteredTasks.where((task) => task["status"] == status).toList();
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -808,28 +134,29 @@ class _AssignedMeState extends State<AssignedMe> {
           children: [
             SvgPicture.asset('assets/images/logo.svg', width: 40, height: 40),
             const SizedBox(width: 10),
-            Text(widget.workspace.title,style: TextStyle(fontSize: 16,fontWeight: FontWeight.w500),),
+            Text(
+              widget.workspace.name,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
         actions: const [
-          Padding(
-            padding: EdgeInsets.all(15),
-            child: Icon(Icons.menu),
-          ),
+          Padding(padding: EdgeInsets.all(15), child: Icon(Icons.menu)),
         ],
       ),
 
       body: Column(
         children: [
-          Divider(color: Color.fromRGBO(209, 213, 220, 1),),
+          Divider(color: Color.fromRGBO(209, 213, 220, 1)),
           // Header
           ListTile(
             title: Text(
-              'Tasks',
+              'Assigned to Me',
               style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
             ),
             subtitle: Text('Manage and track all your tasks'),
           ),
+          // Add Task Button
 
           Container(
             decoration: BoxDecoration(
@@ -899,7 +226,7 @@ class _AssignedMeState extends State<AssignedMe> {
                                   Icon(
                                     Icons.grid_view,
                                     color: isBoardView
-                                        ? Colors.blue
+                                        ? Color.fromRGBO(79, 57, 246, 1)
                                         : Colors.black54,
                                   ),
                                   const SizedBox(width: 5),
@@ -907,7 +234,7 @@ class _AssignedMeState extends State<AssignedMe> {
                                     "Board",
                                     style: TextStyle(
                                       color: isBoardView
-                                          ? Colors.blue
+                                          ? Color.fromRGBO(79, 57, 246, 1)
                                           : Colors.black54,
                                     ),
                                   ),
@@ -937,7 +264,7 @@ class _AssignedMeState extends State<AssignedMe> {
                                   Icon(
                                     Icons.list,
                                     color: !isBoardView
-                                        ? Colors.blue
+                                        ? Color.fromRGBO(79, 57, 246, 1)
                                         : Colors.black54,
                                   ),
                                   const SizedBox(width: 5),
@@ -945,7 +272,7 @@ class _AssignedMeState extends State<AssignedMe> {
                                     "List",
                                     style: TextStyle(
                                       color: !isBoardView
-                                          ? Colors.blue
+                                          ? Color.fromRGBO(79, 57, 246, 1)
                                           : Colors.black54,
                                     ),
                                   ),
@@ -995,12 +322,23 @@ class _AssignedMeState extends State<AssignedMe> {
                                                   9,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: const Color.fromRGBO(224, 231, 255, 1,),
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  color: const Color.fromRGBO(
+                                                    224,
+                                                    231,
+                                                    255,
+                                                    1,
+                                                  ),
+                                                  borderRadius:
+                                                  BorderRadius.circular(10),
                                                 ),
                                                 child: const Icon(
                                                   Icons.tune,
-                                                  color: Color.fromRGBO(79, 57, 246, 1,),
+                                                  color: Color.fromRGBO(
+                                                    79,
+                                                    57,
+                                                    246,
+                                                    1,
+                                                  ),
                                                 ),
                                               ),
                                               title: const Text('Filter Task'),
@@ -1397,7 +735,7 @@ class _AssignedMeState extends State<AssignedMe> {
                           child: Container(
                             padding: const EdgeInsets.all(5),
                             decoration: const BoxDecoration(
-                              color: Colors.blue,
+                              color:Color.fromRGBO(79, 57, 246, 1),
                               shape: BoxShape.circle,
                             ),
                             child: Text(
@@ -1483,6 +821,14 @@ class _AssignedMeState extends State<AssignedMe> {
                                   user: task["user"] ?? "A",
                                   startDate: task["startDate"],
                                   endDate: task["endDate"],
+                                  status: task["status"],
+
+                                  onStatusChange: (newStatus) {
+                                    setState(() {
+                                      task["status"] = newStatus; // 🔥 MOVE TASK
+                                      applyFilters();             // 🔥 UPDATE UI
+                                    });
+                                  },
                                 ),
                               ),
                             ),
@@ -1497,6 +843,14 @@ class _AssignedMeState extends State<AssignedMe> {
                                 user: task["user"] ?? "A",
                                 startDate: task["startDate"],
                                 endDate: task["endDate"],
+                                status: task["status"],
+
+                                onStatusChange: (newStatus) {
+                                  setState(() {
+                                    task["status"] = newStatus; // 🔥 MOVE TASK
+                                    applyFilters();             // 🔥 UPDATE UI
+                                  });
+                                },
                               ),
                             ),
                             child: taskCard(
@@ -1504,10 +858,18 @@ class _AssignedMeState extends State<AssignedMe> {
                               project: task["project"],
                               team: task["team"],
                               priority: task["priority"],
-                              time: "0:00",
+                              time: task["time"] ?? "0:00",
                               user: task["user"] ?? "A",
                               startDate: task["startDate"],
                               endDate: task["endDate"],
+                              status: task["status"],
+
+                              onStatusChange: (newStatus) {
+                                setState(() {
+                                  task["status"] = newStatus; // 🔥 MOVE TASK
+                                  applyFilters();             // 🔥 UPDATE UI
+                                });
+                              },
                             ),
                           );
                         }).toList(),

@@ -2,26 +2,8 @@
 // import 'package:practice_app/create_task.dart';
 // import 'package:practice_app/Widgets/task_listview.dart';
 // import 'package:practice_app/Widgets/task_boardview.dart';
-// import 'package:practice_app/workspace.dart';
 // import 'package:practice_app/Models/workspace_model.dart';
 // import 'package:flutter_svg/flutter_svg.dart';
-// import 'package:practice_app/data/task_data.dart';
-//
-// // void main() {
-// //   runApp(
-// //     MaterialApp(
-// //       home: TaskScreen(
-// //         workspace: Workspace(
-// //           id: "1",
-// //           title: "Demo Workspace",
-// //           description: "",
-// //           image: "",
-// //         ),
-// //       ),
-// //     ),
-// //   );
-// // }
-//
 // class TaskScreen extends StatefulWidget {
 //   final Workspace workspace;
 //
@@ -33,52 +15,47 @@
 //
 // class _TaskScreenState extends State<TaskScreen> {
 //   // first change
-//   // List tasks = [];
-//   // List filteredTasks = [];
-//   List<Map<String, dynamic>> filteredTasks = [];
-//   // Future<void> fetchTasks() async {
-//   //   final workspaceId = widget.workspace.id;
-//   //
-//   //   // TEMP STATIC (replace later with API)
-//   //   tasks = [
-//   //     {
-//   //       "title": "Generate Thumbnails",
-//   //       "project": "ProSchool",
-//   //       "team": "Website team",
-//   //       "priority": "HIGH",
-//   //       "status": "PENDING",
-//   //       "startDate": "1/2/2026",
-//   //       "endDate": "2/6/2026",
-//   //       "user": "A",
-//   //     },
-//   //     {
-//   //       "title": "API Integration",
-//   //       "project": "Internal",
-//   //       "team": "Dev Team",
-//   //       "priority": "MEDIUM",
-//   //       "status": "IN PROGRESS",
-//   //       "startDate": "1/5/2026",
-//   //       "endDate": "2/10/2026",
-//   //       "user": "C",
-//   //     },
-//   //   ];
-//   //
-//   //   filteredTasks = tasks;
-//   //
-//   //   setState(() {});
-//   // }
+//
+//   List tasks = [];
+//   List filteredTasks = [];
+//   Future<void> fetchTasks() async {
+//     final workspaceId = widget.workspace.id;
+//
+//     // TEMP STATIC (replace later with API)
+//     tasks = [
+//       {
+//         "title": "Generate Thumbnails",
+//         "project": "ProSchool",
+//         "team": "Website team",
+//         "priority": "HIGH",
+//         "status": "PENDING",
+//         "startDate": "1/2/2026",
+//         "endDate": "2/6/2026",
+//         "user": "A",
+//       },
+//       {
+//         "title": "API Integration",
+//         "project": "Internal",
+//         "team": "Dev Team",
+//         "priority": "MEDIUM",
+//         "status": "IN PROGRESS",
+//         "startDate": "1/5/2026",
+//         "endDate": "2/10/2026",
+//         "user": "C",
+//       },
+//     ];
+//
+//     filteredTasks = tasks;
+//
+//     setState(() {});
+//   }
 //
 //   @override
 //   //2nd change
-//   // void initState() {
-//   //   super.initState();
-//   //   filteredTasks = tasks;
-//   //   fetchTasks();
-//   // }
-//   @override
 //   void initState() {
 //     super.initState();
-//     filteredTasks = List.from(tasks); // global tasks
+//     filteredTasks = tasks;
+//     fetchTasks();
 //   }
 //
 //   String? selectedProject;
@@ -122,9 +99,6 @@
 //     "DONE",
 //   ];
 //
-//   // List getTasksByStatus(String status) {
-//   //   return filteredTasks.where((task) => task["status"] == status).toList();
-//   // }
 //   List getTasksByStatus(String status) {
 //     return filteredTasks.where((task) => task["status"] == status).toList();
 //   }
@@ -142,7 +116,7 @@
 //             SvgPicture.asset('assets/images/logo.svg', width: 40, height: 40),
 //             const SizedBox(width: 10),
 //             Text(
-//               widget.workspace.title,
+//               widget.workspace.name,
 //               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
 //             ),
 //           ],
@@ -167,39 +141,22 @@
 //           Padding(
 //             padding: const EdgeInsets.all(10),
 //             child: GestureDetector(
-//               // onTap: () async {
-//               //   final newTask = await Navigator.push(
-//               //     context,
-//               //     MaterialPageRoute(builder: (context) => const CreateTask()),
-//               //   );
-//               //
-//               //   if (!mounted) return;
-//               //
-//               //   if (newTask != null) {
-//               //     setState(() {
-//               //       tasks.add(newTask);
-//               //       applyFilters();
-//               //     });
-//               //   }
-//               // },
 //               onTap: () async {
 //                 final newTask = await Navigator.push(
 //                   context,
-//                   MaterialPageRoute(
-//                       // builder: (context) => const CreateTask()
-//                     builder: (context) => CreateTask(workspace: widget.workspace),
-//                   ),
+//                   MaterialPageRoute(builder: (context) => const CreateTask()),
 //                 );
 //
 //                 if (!mounted) return;
 //
 //                 if (newTask != null) {
 //                   setState(() {
-//                     tasks.add(newTask); // ✅ NOW GLOBAL
+//                     tasks.add(newTask);
 //                     applyFilters();
 //                   });
 //                 }
 //               },
+//
 //               child: Container(
 //                 width: double.infinity,
 //                 padding: EdgeInsets.all(15),
@@ -289,7 +246,7 @@
 //                                   Icon(
 //                                     Icons.grid_view,
 //                                     color: isBoardView
-//                                         ? Colors.blue
+//                                         ? Color.fromRGBO(79, 57, 246, 1)
 //                                         : Colors.black54,
 //                                   ),
 //                                   const SizedBox(width: 5),
@@ -297,7 +254,7 @@
 //                                     "Board",
 //                                     style: TextStyle(
 //                                       color: isBoardView
-//                                           ? Colors.blue
+//                                           ? Color.fromRGBO(79, 57, 246, 1)
 //                                           : Colors.black54,
 //                                     ),
 //                                   ),
@@ -327,7 +284,7 @@
 //                                   Icon(
 //                                     Icons.list,
 //                                     color: !isBoardView
-//                                         ? Colors.blue
+//                                         ? Color.fromRGBO(79, 57, 246, 1)
 //                                         : Colors.black54,
 //                                   ),
 //                                   const SizedBox(width: 5),
@@ -335,7 +292,7 @@
 //                                     "List",
 //                                     style: TextStyle(
 //                                       color: !isBoardView
-//                                           ? Colors.blue
+//                                           ? Color.fromRGBO(79, 57, 246, 1)
 //                                           : Colors.black54,
 //                                     ),
 //                                   ),
@@ -372,7 +329,7 @@
 //                                   child: Column(
 //                                     mainAxisSize: MainAxisSize.min,
 //                                     crossAxisAlignment:
-//                                         CrossAxisAlignment.start,
+//                                     CrossAxisAlignment.start,
 //                                     children: [
 //                                       // HEADER
 //                                       Row(
@@ -392,7 +349,7 @@
 //                                                     1,
 //                                                   ),
 //                                                   borderRadius:
-//                                                       BorderRadius.circular(10),
+//                                                   BorderRadius.circular(10),
 //                                                 ),
 //                                                 child: const Icon(
 //                                                   Icons.tune,
@@ -440,12 +397,12 @@
 //                                                 child: _projectBox(
 //                                                   label: 'ProSchools',
 //                                                   selected:
-//                                                       selectedProject ==
+//                                                   selectedProject ==
 //                                                       'ProSchools',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedProject =
-//                                                           'ProSchools';
+//                                                       'ProSchools';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -454,14 +411,14 @@
 //                                               Expanded(
 //                                                 child: _projectBox(
 //                                                   label:
-//                                                       'Marketing Campaign Q1',
+//                                                   'Marketing Campaign Q1',
 //                                                   selected:
-//                                                       selectedProject ==
+//                                                   selectedProject ==
 //                                                       'Marketing Campaign Q1',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedProject =
-//                                                           'Marketing Campaign Q1';
+//                                                       'Marketing Campaign Q1';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -476,14 +433,14 @@
 //                                               Expanded(
 //                                                 child: _projectBox(
 //                                                   label:
-//                                                       'Mobile App Development',
+//                                                   'Mobile App Development',
 //                                                   selected:
-//                                                       selectedProject ==
+//                                                   selectedProject ==
 //                                                       'Mobile App Development',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedProject =
-//                                                           'Mobile App Development';
+//                                                       'Mobile App Development';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -492,14 +449,14 @@
 //                                               Expanded(
 //                                                 child: _projectBox(
 //                                                   label:
-//                                                       'Internal Tasks & Operations',
+//                                                   'Internal Tasks & Operations',
 //                                                   selected:
-//                                                       selectedProject ==
+//                                                   selectedProject ==
 //                                                       'Internal Tasks & Operations',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedProject =
-//                                                           'Internal Tasks & Operations';
+//                                                       'Internal Tasks & Operations';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -526,14 +483,14 @@
 //                                               Expanded(
 //                                                 child: _buildSelectableBox(
 //                                                   label:
-//                                                       'proschool.io Website team',
+//                                                   'proschool.io Website team',
 //                                                   selected:
-//                                                       selectedTeam ==
+//                                                   selectedTeam ==
 //                                                       'proschool.io Website team',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedTeam =
-//                                                           'proschool.io Website team';
+//                                                       'proschool.io Website team';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -549,14 +506,14 @@
 //                                               Expanded(
 //                                                 child: _buildSelectableBox(
 //                                                   label:
-//                                                       'Media Production & Marketing Team',
+//                                                   'Media Production & Marketing Team',
 //                                                   selected:
-//                                                       selectedTeam ==
+//                                                   selectedTeam ==
 //                                                       'Media Production & Marketing Team',
 //                                                   onTap: () {
 //                                                     setState(() {
 //                                                       selectedTeam =
-//                                                           'Media Production & Marketing Team';
+//                                                       'Media Production & Marketing Team';
 //                                                     });
 //                                                   },
 //                                                 ),
@@ -582,7 +539,7 @@
 //                                             child: _buildSelectableBox(
 //                                               label: 'High',
 //                                               selected:
-//                                                   selectedPriority == 'High',
+//                                               selectedPriority == 'High',
 //                                               onTap: () {
 //                                                 setState(() {
 //                                                   selectedPriority = 'High';
@@ -595,7 +552,7 @@
 //                                             child: _buildSelectableBox(
 //                                               label: 'Medium',
 //                                               selected:
-//                                                   selectedPriority == 'Medium',
+//                                               selectedPriority == 'Medium',
 //                                               onTap: () {
 //                                                 setState(() {
 //                                                   selectedPriority = 'Medium';
@@ -608,7 +565,7 @@
 //                                             child: _buildSelectableBox(
 //                                               label: 'Low',
 //                                               selected:
-//                                                   selectedPriority == 'Low',
+//                                               selectedPriority == 'Low',
 //                                               onTap: () {
 //                                                 setState(() {
 //                                                   selectedPriority = 'Low';
@@ -622,7 +579,7 @@
 //                                       const SizedBox(height: 15),
 //                                       Row(
 //                                         mainAxisAlignment:
-//                                             MainAxisAlignment.spaceBetween,
+//                                         MainAxisAlignment.spaceBetween,
 //                                         children: [
 //                                           // CLEAR ALL (TEXT)
 //                                           GestureDetector(
@@ -656,16 +613,16 @@
 //                                                     width: 80,
 //                                                     // 👈 FIXED HEIGHT (bigger like design)
 //                                                     margin:
-//                                                         const EdgeInsets.all(
-//                                                           10,
-//                                                         ),
+//                                                     const EdgeInsets.all(
+//                                                       10,
+//                                                     ),
 //                                                     decoration: BoxDecoration(
 //                                                       color:
-//                                                           Colors.grey.shade100,
+//                                                       Colors.grey.shade100,
 //                                                       borderRadius:
-//                                                           BorderRadius.circular(
-//                                                             16,
-//                                                           ),
+//                                                       BorderRadius.circular(
+//                                                         16,
+//                                                       ),
 //                                                       border: Border.all(
 //                                                         color: Colors
 //                                                             .grey
@@ -674,9 +631,9 @@
 //                                                     ),
 //                                                     child: InkWell(
 //                                                       borderRadius:
-//                                                           BorderRadius.circular(
-//                                                             16,
-//                                                           ),
+//                                                       BorderRadius.circular(
+//                                                         16,
+//                                                       ),
 //                                                       onTap: () {
 //                                                         Navigator.pop(context);
 //                                                       },
@@ -686,7 +643,7 @@
 //                                                           style: TextStyle(
 //                                                             fontSize: 16,
 //                                                             fontWeight:
-//                                                                 FontWeight.w500,
+//                                                             FontWeight.w500,
 //                                                           ),
 //                                                         ),
 //                                                       ),
@@ -703,16 +660,16 @@
 //                                                     width: 80,
 //                                                     decoration: BoxDecoration(
 //                                                       borderRadius:
-//                                                           BorderRadius.circular(
-//                                                             12,
-//                                                           ),
+//                                                       BorderRadius.circular(
+//                                                         12,
+//                                                       ),
 //                                                       gradient:
-//                                                           const LinearGradient(
-//                                                             colors: [
-//                                                               Color(0xFF5B4DFF),
-//                                                               Color(0xFF6A5CFF),
-//                                                             ],
-//                                                           ),
+//                                                       const LinearGradient(
+//                                                         colors: [
+//                                                           Color(0xFF5B4DFF),
+//                                                           Color(0xFF6A5CFF),
+//                                                         ],
+//                                                       ),
 //                                                       boxShadow: [
 //                                                         BoxShadow(
 //                                                           color: Colors.black12,
@@ -723,16 +680,16 @@
 //                                                     ),
 //                                                     child: InkWell(
 //                                                       borderRadius:
-//                                                           BorderRadius.circular(
-//                                                             16,
-//                                                           ),
+//                                                       BorderRadius.circular(
+//                                                         16,
+//                                                       ),
 //                                                       onTap: () {
 //                                                         Navigator.pop(context, {
 //                                                           "project":
-//                                                               selectedProject,
+//                                                           selectedProject,
 //                                                           "team": selectedTeam,
 //                                                           "priority":
-//                                                               selectedPriority,
+//                                                           selectedPriority,
 //                                                         });
 //
 //                                                         applyFilters();
@@ -741,16 +698,16 @@
 //                                                         child: Text(
 //                                                           "Apply \nFilters (${getFilterCount()})",
 //                                                           textAlign:
-//                                                               TextAlign.center,
+//                                                           TextAlign.center,
 //                                                           style:
-//                                                               const TextStyle(
-//                                                                 color: Colors
-//                                                                     .white,
-//                                                                 fontSize: 15,
-//                                                                 fontWeight:
-//                                                                     FontWeight
-//                                                                         .bold,
-//                                                               ),
+//                                                           const TextStyle(
+//                                                             color: Colors
+//                                                                 .white,
+//                                                             fontSize: 15,
+//                                                             fontWeight:
+//                                                             FontWeight
+//                                                                 .bold,
+//                                                           ),
 //                                                         ),
 //                                                       ),
 //                                                     ),
@@ -798,7 +755,7 @@
 //                           child: Container(
 //                             padding: const EdgeInsets.all(5),
 //                             decoration: const BoxDecoration(
-//                               color: Colors.blue,
+//                               color:Color.fromRGBO(79, 57, 246, 1),
 //                               shape: BoxShape.circle,
 //                             ),
 //                             child: Text(
@@ -851,55 +808,35 @@
 //           Expanded(
 //             child: isBoardView
 //                 ? SingleChildScrollView(
-//                     scrollDirection: Axis.horizontal,
-//                     child: Row(
-//                       crossAxisAlignment: CrossAxisAlignment.start,
-//                       children: statuses.map((status) {
-//                         final tasksByStatus = getTasksByStatus(status);
+//               scrollDirection: Axis.horizontal,
+//               child: Container(
+//                 // margin: EdgeInsets.ON(5),
+//                 decoration: BoxDecoration(
+//                   color: Color(0XFFE5E7EB),
+//                 ),
+//                 child: Row(
+//                   crossAxisAlignment: CrossAxisAlignment.start,
+//                   children: statuses.map((status) {
+//                     final tasksByStatus = getTasksByStatus(status);
 //
-//                         return DragTarget<Map>(
-//                           onAccept: (draggedTask) {
-//                             setState(() {
-//                               draggedTask["status"] =
-//                                   status; // 🔥 CHANGE COLUMN
-//                               applyFilters();
-//                             });
-//                           },
-//                           builder: (context, candidateData, rejectedData) {
-//                             return statusColumn(
-//                               title: status,
-//                               count: tasksByStatus.length,
-//                               tasks: tasksByStatus.map((task) {
-//                                 return Draggable(
-//                                   data: task,
-//                                   feedback: Material(
-//                                     child: SizedBox(
-//                                       width: 250,
-//                                       child: taskCard(
-//                                         title: task["title"],
-//                                         project: task["project"],
-//                                         team: task["team"],
-//                                         priority: task["priority"],
-//                                         time: "0:00",
-//                                         user: task["user"] ?? "A",
-//                                         startDate: task["startDate"],
-//                                         endDate: task["endDate"],
-//                                       ),
-//                                     ),
-//                                   ),
-//                                   childWhenDragging: Opacity(
-//                                     opacity: 0.3,
-//                                     child: taskCard(
-//                                       title: task["title"],
-//                                       project: task["project"],
-//                                       team: task["team"],
-//                                       priority: task["priority"],
-//                                       time: "0:00",
-//                                       user: task["user"] ?? "A",
-//                                       startDate: task["startDate"],
-//                                       endDate: task["endDate"],
-//                                     ),
-//                                   ),
+//                     return DragTarget<Map>(
+//                       onAccept: (draggedTask) {
+//                         setState(() {
+//                           draggedTask["status"] =
+//                               status; // 🔥 CHANGE COLUMN
+//                           applyFilters();
+//                         });
+//                       },
+//                       builder: (context, candidateData, rejectedData) {
+//                         return statusColumn(
+//                           title: status,
+//                           count: tasksByStatus.length,
+//                           tasks: tasksByStatus.map((task) {
+//                             return Draggable(
+//                               data: task,
+//                               feedback: Material(
+//                                 child: SizedBox(
+//                                   width: 250,
 //                                   child: taskCard(
 //                                     title: task["title"],
 //                                     project: task["project"],
@@ -909,41 +846,91 @@
 //                                     user: task["user"] ?? "A",
 //                                     startDate: task["startDate"],
 //                                     endDate: task["endDate"],
-//                                   ),
-//                                 );
-//                               }).toList(),
-//                             );
-//                           },
-//                         );
-//                       }).toList(),
-//                     ),
-//                   )
-//                 : SingleChildScrollView(
-//                     scrollDirection: Axis.horizontal,
-//                     child: Column(
-//                       crossAxisAlignment: CrossAxisAlignment.start,
-//                       children: [
-//                         headerRow(),
-//                         Divider(height: 1),
+//                                     status: task["status"],
 //
-//                         ...filteredTasks.map((task) {
-//                           return taskRow(
-//                             title: task["title"],
-//                             project: task["project"],
-//                             team: task["team"],
-//                             priority: task["priority"],
-//                             status: task["status"],
-//                             // ✅ IMPORTANT
-//                             startDate: task["startDate"],
-//                             endDate: task["endDate"],
-//                             time: task["time"] ?? "0:00",
-//                             user: task["user"] ?? "A",
-//                             userName: task["user"] ?? "User",
-//                           );
-//                         }).toList(),
-//                       ],
-//                     ),
-//                   ),
+//                                     onStatusChange: (newStatus) {
+//                                       setState(() {
+//                                         task["status"] = newStatus; // 🔥 MOVE TASK
+//                                         applyFilters();             // 🔥 UPDATE UI
+//                                       });
+//                                     },
+//                                   ),
+//                                 ),
+//                               ),
+//                               childWhenDragging: Opacity(
+//                                 opacity: 0.3,
+//                                 child: taskCard(
+//                                   title: task["title"],
+//                                   project: task["project"],
+//                                   team: task["team"],
+//                                   priority: task["priority"],
+//                                   time: "0:00",
+//                                   user: task["user"] ?? "A",
+//                                   startDate: task["startDate"],
+//                                   endDate: task["endDate"],
+//                                   status: task["status"],
+//
+//                                   onStatusChange: (newStatus) {
+//                                     setState(() {
+//                                       task["status"] = newStatus; // 🔥 MOVE TASK
+//                                       applyFilters();             // 🔥 UPDATE UI
+//                                     });
+//                                   },
+//                                 ),
+//                               ),
+//                               child: taskCard(
+//                                 title: task["title"],
+//                                 project: task["project"],
+//                                 team: task["team"],
+//                                 priority: task["priority"],
+//                                 time: task["time"] ?? "0:00",
+//                                 user: task["user"] ?? "A",
+//                                 startDate: task["startDate"],
+//                                 endDate: task["endDate"],
+//                                 status: task["status"],
+//
+//                                 onStatusChange: (newStatus) {
+//                                   setState(() {
+//                                     task["status"] = newStatus; // 🔥 MOVE TASK
+//                                     applyFilters();             // 🔥 UPDATE UI
+//                                   });
+//                                 },
+//                               ),
+//                             );
+//                           }).toList(),
+//                         );
+//                       },
+//                     );
+//                   }).toList(),
+//                 ),
+//               ),
+//             )
+//                 : SingleChildScrollView(
+//               scrollDirection: Axis.horizontal,
+//               child: Column(
+//                 crossAxisAlignment: CrossAxisAlignment.start,
+//                 children: [
+//                   headerRow(),
+//                   Divider(height: 1),
+//
+//                   ...filteredTasks.map((task) {
+//                     return taskRow(
+//                       title: task["title"],
+//                       project: task["project"],
+//                       team: task["team"],
+//                       priority: task["priority"],
+//                       status: task["status"],
+//                       // ✅ IMPORTANT
+//                       startDate: task["startDate"],
+//                       endDate: task["endDate"],
+//                       time: task["time"] ?? "0:00",
+//                       user: task["user"] ?? "A",
+//                       userName: task["user"] ?? "User",
+//                     );
+//                   }).toList(),
+//                 ],
+//               ),
+//             ),
 //           ),
 //         ],
 //       ),
@@ -1017,26 +1004,11 @@ import 'package:flutter/material.dart';
 import 'package:practice_app/create_task.dart';
 import 'package:practice_app/Widgets/task_listview.dart';
 import 'package:practice_app/Widgets/task_boardview.dart';
-import 'package:practice_app/workspace.dart';
 import 'package:practice_app/Models/workspace_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:practice_app/data/task_data.dart';
-
-void main() {
-  runApp(
-    MaterialApp(
-      home: TaskScreen(
-        workspace: Workspace(
-          id: "1",
-          title: "Demo Workspace",
-          description: "",
-          image: "",
-        ),
-      ),
-    ),
-  );
-}
-
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 class TaskScreen extends StatefulWidget {
   final Workspace workspace;
 
@@ -1048,45 +1020,64 @@ class TaskScreen extends StatefulWidget {
 
 class _TaskScreenState extends State<TaskScreen> {
   // first change
+  // List apiTasks = data is List ? data : data["tasks"] ?? [];
   List tasks = [];
   List filteredTasks = [];
   Future<void> fetchTasks() async {
     final workspaceId = widget.workspace.id;
 
-    // TEMP STATIC (replace later with API)
-    tasks = [
-      {
-        "title": "Generate Thumbnails",
-        "project": "ProSchool",
-        "team": "Website team",
-        "priority": "HIGH",
-        "status": "PENDING",
-        "startDate": "1/2/2026",
-        "endDate": "2/6/2026",
-        "user": "A",
-      },
-      {
-        "title": "API Integration",
-        "project": "Internal",
-        "team": "Dev Team",
-        "priority": "MEDIUM",
-        "status": "IN PROGRESS",
-        "startDate": "1/5/2026",
-        "endDate": "2/10/2026",
-        "user": "C",
-      },
-    ];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("access");
 
-    filteredTasks = tasks;
+      final response = await http.get(
+        Uri.parse("https://zemoworks.com/api/task-lists/$workspaceId/"),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+        },
+      );
 
-    setState(() {});
+      print("TASK STATUS: ${response.statusCode}");
+      print("TASK BODY: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        // IMPORTANT: API may return "tasks" or direct list
+        List apiTasks = data["tasks"] ?? [];
+
+        setState(() {
+          tasks = apiTasks.map((task) {
+            return {
+              "id": task["id"],
+              "title": task["title"],
+              "project": widget.workspace.name,
+              "team": "Team",
+              "priority": task["priority"],
+              "status": task["status"],
+              "startDate": task["start_date"],
+              "endDate": task["due_date"],
+              "user": "A",
+              "time": task["hours_spent"].toString(),
+            };
+          }).toList();
+
+          filteredTasks = tasks;
+        });
+      } else {
+        print("Failed to load tasks");
+      }
+    } catch (e) {
+      print("ERROR: $e");
+    }
   }
 
   @override
   //2nd change
+  @override
   void initState() {
     super.initState();
-    filteredTasks = tasks;
     fetchTasks();
   }
 
@@ -1148,7 +1139,7 @@ class _TaskScreenState extends State<TaskScreen> {
             SvgPicture.asset('assets/images/logo.svg', width: 40, height: 40),
             const SizedBox(width: 10),
             Text(
-              widget.workspace.title,
+              widget.workspace.name,
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
           ],
@@ -1278,7 +1269,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                   Icon(
                                     Icons.grid_view,
                                     color: isBoardView
-                                        ? Colors.blue
+                                        ? Color.fromRGBO(79, 57, 246, 1)
                                         : Colors.black54,
                                   ),
                                   const SizedBox(width: 5),
@@ -1286,7 +1277,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                     "Board",
                                     style: TextStyle(
                                       color: isBoardView
-                                          ? Colors.blue
+                                          ? Color.fromRGBO(79, 57, 246, 1)
                                           : Colors.black54,
                                     ),
                                   ),
@@ -1316,7 +1307,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                   Icon(
                                     Icons.list,
                                     color: !isBoardView
-                                        ? Colors.blue
+                                        ? Color.fromRGBO(79, 57, 246, 1)
                                         : Colors.black54,
                                   ),
                                   const SizedBox(width: 5),
@@ -1324,7 +1315,7 @@ class _TaskScreenState extends State<TaskScreen> {
                                     "List",
                                     style: TextStyle(
                                       color: !isBoardView
-                                          ? Colors.blue
+                                          ? Color.fromRGBO(79, 57, 246, 1)
                                           : Colors.black54,
                                     ),
                                   ),
@@ -1787,7 +1778,7 @@ class _TaskScreenState extends State<TaskScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(5),
                             decoration: const BoxDecoration(
-                              color: Colors.blue,
+                              color:Color.fromRGBO(79, 57, 246, 1),
                               shape: BoxShape.circle,
                             ),
                             child: Text(
@@ -1841,29 +1832,56 @@ class _TaskScreenState extends State<TaskScreen> {
             child: isBoardView
                 ? SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: statuses.map((status) {
-                  final tasksByStatus = getTasksByStatus(status);
+              child: Container(
+                // margin: EdgeInsets.ON(5),
+                decoration: BoxDecoration(
+                  color: Color(0XFFE5E7EB),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: statuses.map((status) {
+                    final tasksByStatus = getTasksByStatus(status);
 
-                  return DragTarget<Map>(
-                    onAccept: (draggedTask) {
-                      setState(() {
-                        draggedTask["status"] =
-                            status; // 🔥 CHANGE COLUMN
-                        applyFilters();
-                      });
-                    },
-                    builder: (context, candidateData, rejectedData) {
-                      return statusColumn(
-                        title: status,
-                        count: tasksByStatus.length,
-                        tasks: tasksByStatus.map((task) {
-                          return Draggable(
-                            data: task,
-                            feedback: Material(
-                              child: SizedBox(
-                                width: 250,
+                    return DragTarget<Map>(
+                      onAccept: (draggedTask) {
+                        setState(() {
+                          draggedTask["status"] =
+                              status; // 🔥 CHANGE COLUMN
+                          applyFilters();
+                        });
+                      },
+                      builder: (context, candidateData, rejectedData) {
+                        return statusColumn(
+                          title: status,
+                          count: tasksByStatus.length,
+                          tasks: tasksByStatus.map((task) {
+                            return Draggable(
+                              data: task,
+                              feedback: Material(
+                                child: SizedBox(
+                                  width: 250,
+                                  child: taskCard(
+                                    title: task["title"],
+                                    project: task["project"],
+                                    team: task["team"],
+                                    priority: task["priority"],
+                                    time: "0:00",
+                                    user: task["user"] ?? "A",
+                                    startDate: task["startDate"],
+                                    endDate: task["endDate"],
+                                    status: task["status"],
+
+                                    onStatusChange: (newStatus) {
+                                      setState(() {
+                                        task["status"] = newStatus; // 🔥 MOVE TASK
+                                        applyFilters();             // 🔥 UPDATE UI
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
                                 child: taskCard(
                                   title: task["title"],
                                   project: task["project"],
@@ -1873,38 +1891,41 @@ class _TaskScreenState extends State<TaskScreen> {
                                   user: task["user"] ?? "A",
                                   startDate: task["startDate"],
                                   endDate: task["endDate"],
+                                  status: task["status"],
+
+                                  onStatusChange: (newStatus) {
+                                    setState(() {
+                                      task["status"] = newStatus; // 🔥 MOVE TASK
+                                      applyFilters();             // 🔥 UPDATE UI
+                                    });
+                                  },
                                 ),
                               ),
-                            ),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
                               child: taskCard(
                                 title: task["title"],
                                 project: task["project"],
                                 team: task["team"],
                                 priority: task["priority"],
-                                time: "0:00",
+                                time: task["time"] ?? "0:00",
                                 user: task["user"] ?? "A",
                                 startDate: task["startDate"],
                                 endDate: task["endDate"],
+                                status: task["status"],
+
+                                onStatusChange: (newStatus) {
+                                  setState(() {
+                                    task["status"] = newStatus; // 🔥 MOVE TASK
+                                    applyFilters();             // 🔥 UPDATE UI
+                                  });
+                                },
                               ),
-                            ),
-                            child: taskCard(
-                              title: task["title"],
-                              project: task["project"],
-                              team: task["team"],
-                              priority: task["priority"],
-                              time: "0:00",
-                              user: task["user"] ?? "A",
-                              startDate: task["startDate"],
-                              endDate: task["endDate"],
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                  );
-                }).toList(),
+                            );
+                          }).toList(),
+                        );
+                      },
+                    );
+                  }).toList(),
+                ),
               ),
             )
                 : SingleChildScrollView(

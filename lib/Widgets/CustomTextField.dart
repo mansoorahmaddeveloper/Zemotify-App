@@ -46,12 +46,14 @@ class CustomTextField extends StatelessWidget {
                   SizedBox(width: 22, height: 22, child: leading!),
                   const SizedBox(width: 8),
                 ],
-
-                Text(
-                  label!,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.only(left:5),
+                  child: Text(
+                    label!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
 
@@ -84,7 +86,7 @@ class CustomTextField extends StatelessWidget {
             ),
 
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.only(top:5,bottom: 5),
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,
@@ -100,10 +102,7 @@ class CustomTextField extends StatelessWidget {
                 color: Color.fromRGBO(10, 10, 10, 0.5),
                 fontSize: 18,
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 10,
-              ),
+              contentPadding: const EdgeInsets.only(top:10,bottom:10),
             ),
           ),
         ),

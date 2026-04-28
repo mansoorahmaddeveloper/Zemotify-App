@@ -26,13 +26,12 @@ class _MainScreenState extends State<MainScreen> {
 
     pages = [
       TaskScreen(workspace: widget.workspace),
-      LoginPage(workspace: widget.workspace,),
+      // LoginPage(workspace: widget.workspace,),
       AssignedMe(workspace: widget.workspace),
       ProjectsPage(workspace: widget.workspace),
       MenuPage(workspace: widget.workspace),
     ];
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
