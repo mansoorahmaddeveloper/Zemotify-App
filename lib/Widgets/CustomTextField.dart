@@ -86,7 +86,7 @@ class CustomTextField extends StatelessWidget {
             ),
 
           ),
-          padding: const EdgeInsets.only(top:5,bottom: 5),
+          padding: const EdgeInsets.all(5),
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,

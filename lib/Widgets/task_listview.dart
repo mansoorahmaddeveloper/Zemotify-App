@@ -21,7 +21,7 @@ Widget tablePriority(String text, double width) {
     ),
   );
 }
-Widget tableStatus(double width) {
+Widget tableStatus(String status,double width ) {
   return Container(
     width: width,
     padding: EdgeInsets.symmetric(horizontal: 8),
@@ -31,6 +31,10 @@ Widget tableStatus(double width) {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.shade400),
       ),
+      child: Text(status,textAlign: TextAlign.center,
+        style: TextStyle(
+        fontSize: 12,
+      ),),
     ),
   );
 }
@@ -90,7 +94,17 @@ Widget tableUser(String user, String name, double width) {
       children: [
         CircleAvatar(
           radius: 12,
-          child: Text(user, style: TextStyle(fontSize: 10)),
+          backgroundColor: Color(0xFFE0E7FF),
+          child:
+          Text(user,
+            style:
+            TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color:Color.fromRGBO(79, 57, 246, 1),
+            ),
+          ),
+
         ),
         SizedBox(width: 6),
         Text(name, style: TextStyle(fontSize: 12)),
@@ -100,48 +114,52 @@ Widget tableUser(String user, String name, double width) {
 }
 Widget taskRow({
   required String title,
-  required String project,
+  required String task_project,
   required String team,
   required String priority,
   required String status,
-  required String startDate,
-  required String endDate,
-  required String time,
+  required String start_date,
+  required String due_date,
+  required String hours_spent,
   required String user,
   required String userName,
 }) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 14),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+      color: Colors.white,
+      border: Border(bottom: BorderSide(color: Color(0XFFE5E7EB)),right:BorderSide(color: Color(0XFFE5E7EB)),left: BorderSide(color: Color(0XFFE5E7EB)) ),
     ),
     child: Row(
       children: [
         tableCell(title, 150),
 
-        tableCellBox(project, 120),
+        tableCellBox(task_project, 120),
 
         tableCell(team, 180),
 
         tablePriority(priority, 100),
 
-        tableStatus(120),
+        tableStatus(status,120),
 
-        tableDate(startDate, 120),
+        tableDate(start_date, 120),
 
-        tableDate(endDate, 120),
+        tableDate(due_date, 120),
 
-        tableTime(time, 80),
+        tableTime(hours_spent, 80),
 
-        tableUser(user, userName, 140),
+        tableUser(user, userName, 220),
       ],
     ),
   );
 }
 Widget headerRow() {
   return Container(
-    color: Colors.grey.shade200,
     padding: EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      color: Color(0XFFF9FAFB),
+    border: Border.all(color: Color(0XFFE5E7EB))
+    ),
     child: Row(
       children: [
         tableCell("TASK", 150),

@@ -6,8 +6,7 @@
 // import 'package:practice_app/tasks.dart';
 //
 // class CreateTask extends StatefulWidget {
-//   final Workspace workspace;
-//   const CreateTask({super.key,required this.workspace});
+//   const CreateTask({super.key,});
 //   @override
 //   State<CreateTask> createState() => _CreateTaskState();
 // }
@@ -23,6 +22,7 @@
 //   final TextEditingController assignController = TextEditingController();
 //   final TextEditingController statusController = TextEditingController();
 //   final TextEditingController hoursController = TextEditingController();
+//   final TextEditingController internalNoteController = TextEditingController();
 //
 //   DateTime? selectedDate;
 //   final List<String> statuses = [
@@ -36,7 +36,6 @@
 //   ];
 //   Widget priorityOption(String title) {
 //     final isSelected = selectedPriority == title;
-//
 //     return Expanded(
 //       child: GestureDetector(
 //         onTap: () {
@@ -297,7 +296,7 @@
 //                       hintText: 'Enter the Task in Detail...',
 //                     ),
 //                     CustomTextField(
-//                       controller: descController,
+//                       controller: internalNoteController,
 //                       label: "Internal Note",
 //                       maxLines: 3,
 //                       leading: Icon(Icons.description_outlined),
@@ -390,17 +389,19 @@
 //
 //                         final newTask = {
 //                           "title": titleController.text,
-//                           "project": projectController.text,
+//                           "task_project": projectController.text,
 //                           "team": teamController.text,
-//                           "assign": assignController.text,
-//                           "priority": selectedPriority,
+//                           "priority": selectedPriority ?? "LOW",
 //                           "status": selectedStatus,
-//                           "startDate": startdateController.text,
-//                           "endDate": enddateController.text,
+//                           "start_date": startdateController.text,
+//                           "due_date": enddateController.text,
+//                           "hours_spent": hoursController.text.isEmpty
+//                               ? "0:00"
+//                               : hoursController.text,
 //                           "description": descController.text,
-//                           "workspaceId": widget.workspace.id,
-//                           "user": "A",
-//                           "time": "0:00",
+//                           "user": assignController.text.isNotEmpty
+//                               ? assignController.text[0].toUpperCase()
+//                               : "A",
 //                         };
 //                         Navigator.pop(context, newTask);
 //                       },
@@ -449,15 +450,26 @@
 //     );
 //   }
 // }
+//
 import 'package:flutter/material.dart';
 import 'package:practice_app/Models/workspace_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:practice_app/Widgets/CustomTextField.dart';
 import 'package:practice_app/data/task_data.dart';
+import 'package:practice_app/services/task_service.dart';
 import 'package:practice_app/tasks.dart';
 
 class CreateTask extends StatefulWidget {
-  const CreateTask({super.key});
+  final Workspace workspace;
+  final List<dynamic> projects;
+  final List<dynamic> teams;
+
+  const CreateTask({
+    super.key,
+    required this.workspace,
+    required this.projects,
+    required this.teams,
+  });
   @override
   State<CreateTask> createState() => _CreateTaskState();
 }
@@ -473,7 +485,10 @@ class _CreateTaskState extends State<CreateTask> {
   final TextEditingController assignController = TextEditingController();
   final TextEditingController statusController = TextEditingController();
   final TextEditingController hoursController = TextEditingController();
-
+  final TextEditingController internalNoteController = TextEditingController();
+  int? selectedProjectId;
+  int? selectedTeamId;
+  bool isSaving = false;
   DateTime? selectedDate;
   final List<String> statuses = [
     "PENDING",
@@ -486,7 +501,6 @@ class _CreateTaskState extends State<CreateTask> {
   ];
   Widget priorityOption(String title) {
     final isSelected = selectedPriority == title;
-
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -519,6 +533,36 @@ class _CreateTaskState extends State<CreateTask> {
         ),
       ),
     );
+  }
+  Future<void> handleCreateTask() async {
+    setState(() => isSaving = true);
+    try {
+      final success = await TaskService.createTask(
+        workspaceId: widget.workspace.id,
+        title: titleController.text,
+        description: descController.text,
+        priority: selectedPriority ?? "MEDIUM",
+        status: selectedStatus,
+        taskListId: selectedTeamId!, // Backend expects Team ID here
+        projectId: selectedProjectId!,
+        startDate: startdateController.text,
+        dueDate: enddateController.text,
+        hoursSpent: hoursController.text.isEmpty ? "0:00" : hoursController.text,
+        assignees: [], // You can expand this to handle selected user IDs
+      );
+
+      if (success) {
+        Navigator.pop(context, true); // Return true to trigger refresh in TaskScreen
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Failed to create task")),
+        );
+      }
+    } catch (e) {
+      print("Create Task Error: $e");
+    } finally {
+      setState(() => isSaving = false);
+    }
   }
   final Map<String, bool> requiredErrors = {};
   bool validateRequired(String key, String value) {
@@ -747,7 +791,7 @@ class _CreateTaskState extends State<CreateTask> {
                       hintText: 'Enter the Task in Detail...',
                     ),
                     CustomTextField(
-                      controller: descController,
+                      controller: internalNoteController,
                       label: "Internal Note",
                       maxLines: 3,
                       leading: Icon(Icons.description_outlined),
@@ -840,16 +884,19 @@ class _CreateTaskState extends State<CreateTask> {
 
                         final newTask = {
                           "title": titleController.text,
-                          "project": projectController.text,
+                          "task_project": projectController.text,
                           "team": teamController.text,
-                          "assign": assignController.text,
-                          "priority": selectedPriority,
+                          "priority": selectedPriority ?? "LOW",
                           "status": selectedStatus,
-                          "startDate": startdateController.text,
-                          "endDate": enddateController.text,
+                          "start_date": startdateController.text,
+                          "due_date": enddateController.text,
+                          "hours_spent": hoursController.text.isEmpty
+                              ? "0:00"
+                              : hoursController.text,
                           "description": descController.text,
-                          "user": "A",
-                          "time": "0:00",
+                          "user": assignController.text.isNotEmpty
+                              ? assignController.text[0].toUpperCase()
+                              : "A",
                         };
                         Navigator.pop(context, newTask);
                       },
@@ -898,3 +945,4 @@ class _CreateTaskState extends State<CreateTask> {
     );
   }
 }
+

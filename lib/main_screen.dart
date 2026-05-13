@@ -27,9 +27,10 @@ class _MainScreenState extends State<MainScreen> {
     pages = [
       TaskScreen(workspace: widget.workspace),
       // LoginPage(workspace: widget.workspace,),
-      AssignedMe(workspace: widget.workspace),
-      ProjectsPage(workspace: widget.workspace),
-      MenuPage(workspace: widget.workspace),
+      AssignedMe(workspace: widget.workspace,),
+      ProjectsPage(workspace: widget.workspace,),
+      MenuPage(workspace: widget.workspace,
+      ),
     ];
   }
   @override
@@ -52,7 +53,7 @@ class _MainScreenState extends State<MainScreen> {
            ),
          ),
             child: BottomNavigationBar(
-                    backgroundColor: Colors.white,
+              backgroundColor: Colors.white,
                     type: BottomNavigationBarType.fixed,
                     currentIndex: selectedIndex,
                     selectedItemColor: const Color.fromRGBO(79, 57, 246, 1),

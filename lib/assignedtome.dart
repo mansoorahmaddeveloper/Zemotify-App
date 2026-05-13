@@ -1,28 +1,15 @@
-
+import 'package:practice_app/services/auth_service.dart';
 import 'package:flutter/material.dart';
-import 'package:practice_app/create_task.dart';
+import 'package:practice_app/services/auth_service.dart';
 import 'package:practice_app/Widgets/task_listview.dart';
 import 'package:practice_app/Widgets/task_boardview.dart';
-import 'package:practice_app/workspace.dart';
 import 'package:practice_app/Models/workspace_model.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:practice_app/data/task_data.dart';
-import 'package:practice_app/services/workspace_service.dart';
-// void main() {
-//   runApp(
-//     MaterialApp(
-//       home: TaskScreen(
-//         workspace: Workspace(
-//           id: "1",
-//           title: "Demo Workspace",
-//           description: "",
-//           image: "",
-//         ),
-//       ),
-//     ),
-//   );
-// }
-import 'package:practice_app/Widgets/task_boardview.dart';
+import 'package:practice_app/services/task_service.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
 class AssignedMe extends StatefulWidget {
   final Workspace workspace;
 
@@ -33,47 +20,51 @@ class AssignedMe extends StatefulWidget {
 }
 
 class _AssignedMeState extends State<AssignedMe> {
-  // first change
-
   List tasks = [];
   List filteredTasks = [];
+
   Future<void> fetchTasks() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final token = prefs.getString("access");
+    final userId = prefs.getInt("userId"); // 👈 IMPORTANT
     final workspaceId = widget.workspace.id;
 
-    // TEMP STATIC (replace later with API)
-    tasks = [
-      {
-        "title": "Generate Thumbnails",
-        "project": "ProSchool",
-        "team": "Website team",
-        "priority": "HIGH",
-        "status": "PENDING",
-        "startDate": "1/2/2026",
-        "endDate": "2/6/2026",
-        "user": "A",
-      },
-      {
-        "title": "API Integration",
-        "project": "Internal",
-        "team": "Dev Team",
-        "priority": "MEDIUM",
-        "status": "IN PROGRESS",
-        "startDate": "1/5/2026",
-        "endDate": "2/10/2026",
-        "user": "C",
-      },
-    ];
+    final url =
+        "https://zemoworks.com/api/tasks/?workspace=$workspaceId&assignee=$userId";
 
-    filteredTasks = tasks;
+    final response = await http.get(
+      Uri.parse(url),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+    );
 
-    setState(() {});
+    print("STATUS: ${response.statusCode}");
+    print("BODY: ${response.body}");
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      tasks = List<Map<String, dynamic>>.from(data);
+
+      filteredTasks = tasks;
+
+      setState(() {});
+    } else {
+      print("ERROR FETCHING TASKS");
+      tasks = [];
+      filteredTasks = [];
+      setState(() {});
+    }
   }
 
   @override
   //2nd change
+  @override
   void initState() {
     super.initState();
-    filteredTasks = tasks;
     fetchTasks();
   }
 
@@ -119,8 +110,16 @@ class _AssignedMeState extends State<AssignedMe> {
   ];
 
   List getTasksByStatus(String status) {
-    return filteredTasks.where((task) => task["status"] == status).toList();
+    return filteredTasks.where((task) {
+      final apiStatus = (task["status"] ?? "")
+          .toString()
+          .replaceAll("_", " ")
+          .toUpperCase();
+
+      return apiStatus == status.toUpperCase();
+    }).toList();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -156,8 +155,8 @@ class _AssignedMeState extends State<AssignedMe> {
             ),
             subtitle: Text('Manage and track all your tasks'),
           ),
-          // Add Task Button
 
+          // Add Task Button
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
@@ -281,637 +280,194 @@ class _AssignedMeState extends State<AssignedMe> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
                       ],
                     ),
                   ),
                 ),
 
                 /// Filter Button
-                GestureDetector(
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      backgroundColor: Colors.transparent,
-                      isScrollControlled: true,
-                      builder: (context) {
-                        return StatefulBuilder(
-                          builder: (context, setState) {
-                            return Container(
-                              margin: const EdgeInsets.fromLTRB(26, 26, 26, 26),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(26),
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      // HEADER
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: ListTile(
-                                              contentPadding: EdgeInsets.zero,
-                                              leading: Container(
-                                                padding: const EdgeInsets.all(
-                                                  9,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: const Color.fromRGBO(
-                                                    224,
-                                                    231,
-                                                    255,
-                                                    1,
-                                                  ),
-                                                  borderRadius:
-                                                  BorderRadius.circular(10),
-                                                ),
-                                                child: const Icon(
-                                                  Icons.tune,
-                                                  color: Color.fromRGBO(
-                                                    79,
-                                                    57,
-                                                    246,
-                                                    1,
-                                                  ),
-                                                ),
-                                              ),
-                                              title: const Text('Filter Task'),
-                                              subtitle: const Text(
-                                                'Refine your task list with advanced filters',
-                                              ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.cancel_outlined,
-                                            ),
-                                            onPressed: () =>
-                                                Navigator.pop(context),
-                                          ),
-                                        ],
-                                      ),
 
-                                      const SizedBox(height: 20),
-
-                                      /// 👉 KEEP YOUR FULL FILTER UI HERE
-                                      /// (Projects, Teams, Priority EXACT SAME CODE)
-                                      const Text(
-                                        'Projects',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-
-                                      Column(
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: _projectBox(
-                                                  label: 'ProSchools',
-                                                  selected:
-                                                  selectedProject ==
-                                                      'ProSchools',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedProject =
-                                                      'ProSchools';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: _projectBox(
-                                                  label:
-                                                  'Marketing Campaign Q1',
-                                                  selected:
-                                                  selectedProject ==
-                                                      'Marketing Campaign Q1',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedProject =
-                                                      'Marketing Campaign Q1';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-
-                                          const SizedBox(height: 10),
-
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: _projectBox(
-                                                  label:
-                                                  'Mobile App Development',
-                                                  selected:
-                                                  selectedProject ==
-                                                      'Mobile App Development',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedProject =
-                                                      'Mobile App Development';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: _projectBox(
-                                                  label:
-                                                  'Internal Tasks & Operations',
-                                                  selected:
-                                                  selectedProject ==
-                                                      'Internal Tasks & Operations',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedProject =
-                                                      'Internal Tasks & Operations';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 20),
-
-                                      const Text(
-                                        'Teams',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-
-                                      Column(
-                                        children: [
-                                          /// ROW 1
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: _buildSelectableBox(
-                                                  label:
-                                                  'proschool.io Website team',
-                                                  selected:
-                                                  selectedTeam ==
-                                                      'proschool.io Website team',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedTeam =
-                                                      'proschool.io Website team';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-
-                                          const SizedBox(height: 10),
-
-                                          /// ROW 2
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: _buildSelectableBox(
-                                                  label:
-                                                  'Media Production & Marketing Team',
-                                                  selected:
-                                                  selectedTeam ==
-                                                      'Media Production & Marketing Team',
-                                                  onTap: () {
-                                                    setState(() {
-                                                      selectedTeam =
-                                                      'Media Production & Marketing Team';
-                                                    });
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 20),
-
-                                      const Text(
-                                        'Priority',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-
-                                      const SizedBox(height: 12),
-
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: _buildSelectableBox(
-                                              label: 'High',
-                                              selected:
-                                              selectedPriority == 'High',
-                                              onTap: () {
-                                                setState(() {
-                                                  selectedPriority = 'High';
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: _buildSelectableBox(
-                                              label: 'Medium',
-                                              selected:
-                                              selectedPriority == 'Medium',
-                                              onTap: () {
-                                                setState(() {
-                                                  selectedPriority = 'Medium';
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: _buildSelectableBox(
-                                              label: 'Low',
-                                              selected:
-                                              selectedPriority == 'Low',
-                                              onTap: () {
-                                                setState(() {
-                                                  selectedPriority = 'Low';
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      const SizedBox(height: 15),
-                                      Row(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          // CLEAR ALL (TEXT)
-                                          GestureDetector(
-                                            onTap: () {
-                                              setState(() {
-                                                selectedProject = null;
-                                                selectedTeam = null;
-                                                selectedPriority = null;
-                                              });
-
-                                              applyFilters();
-                                            },
-                                            child: const Text(
-                                              "Clear all\n filters",
-                                              style: TextStyle(
-                                                fontSize: 15,
-                                                color: Colors.black54,
-                                              ),
-                                            ),
-                                          ),
-
-                                          // RIGHT SIDE BUTTONS (RESPONSIVE)
-                                          Flexible(
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                // CANCEL
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 80,
-                                                    width: 80,
-                                                    // 👈 FIXED HEIGHT (bigger like design)
-                                                    margin:
-                                                    const EdgeInsets.all(
-                                                      10,
-                                                    ),
-                                                    decoration: BoxDecoration(
-                                                      color:
-                                                      Colors.grey.shade100,
-                                                      borderRadius:
-                                                      BorderRadius.circular(
-                                                        16,
-                                                      ),
-                                                      border: Border.all(
-                                                        color: Colors
-                                                            .grey
-                                                            .shade300,
-                                                      ),
-                                                    ),
-                                                    child: InkWell(
-                                                      borderRadius:
-                                                      BorderRadius.circular(
-                                                        16,
-                                                      ),
-                                                      onTap: () {
-                                                        Navigator.pop(context);
-                                                      },
-                                                      child: const Center(
-                                                        child: Text(
-                                                          "Cancel",
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            fontWeight:
-                                                            FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                /// APPLY
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 80,
-                                                    // 👈 SAME HEIGHT
-                                                    padding: EdgeInsets.all(8),
-                                                    width: 80,
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                      BorderRadius.circular(
-                                                        12,
-                                                      ),
-                                                      gradient:
-                                                      const LinearGradient(
-                                                        colors: [
-                                                          Color(0xFF5B4DFF),
-                                                          Color(0xFF6A5CFF),
-                                                        ],
-                                                      ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors.black12,
-                                                          blurRadius: 8,
-                                                          offset: Offset(0, 4),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: InkWell(
-                                                      borderRadius:
-                                                      BorderRadius.circular(
-                                                        16,
-                                                      ),
-                                                      onTap: () {
-                                                        Navigator.pop(context, {
-                                                          "project":
-                                                          selectedProject,
-                                                          "team": selectedTeam,
-                                                          "priority":
-                                                          selectedPriority,
-                                                        });
-
-                                                        applyFilters();
-                                                      },
-                                                      child: Center(
-                                                        child: Text(
-                                                          "Apply \nFilters (${getFilterCount()})",
-                                                          textAlign:
-                                                          TextAlign.center,
-                                                          style:
-                                                          const TextStyle(
-                                                            color: Colors
-                                                                .white,
-                                                            fontSize: 15,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .bold,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ).then((result) {
-                      if (result != null) {
-                        setState(() {
-                          selectedProject = result["project"];
-                          selectedTeam = result["team"];
-                          selectedPriority = result["priority"];
-                        });
-                      }
-                    });
-                  },
-                  child: Stack(
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.all(3),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: const Icon(Icons.tune),
-                      ),
-
-                      if (getFilterCount() > 0)
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                              color:Color.fromRGBO(79, 57, 246, 1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              getFilterCount().toString(),
-                              // 👈 AUTO UPDATE
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
-          SizedBox(height: 5),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Text(
-                  "Active Filters: ",
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedProject = null;
-                      selectedTeam = null;
-                      selectedPriority = null;
-                    });
-                  },
-                  child: Text(
-                    "Clear all",
-                    style: TextStyle(
-                      decoration: TextDecoration.underline,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+
           SizedBox(height: 7),
 
           /// 🔹 MAIN CONTENT (FIXED)
           Expanded(
             child: isBoardView
                 ? SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: statuses.map((status) {
-                  final tasksByStatus = getTasksByStatus(status);
+                    scrollDirection: Axis.horizontal,
+              child: Container(
+                padding: EdgeInsets.only(top: 5),
+                // margin: EdgeInsets.ON(5),
+                decoration: BoxDecoration(
+                  color: Color(0XFFF9FAFB),
+                  border: Border(top: BorderSide(color: Color(0XFFE5E7EB)),),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: statuses.map((status) {
+                    final tasksByStatus = getTasksByStatus(status);
+                    return statusColumn(
+                      title: status,
+                      count: tasksByStatus.length,
+                      tasks: tasksByStatus.map((task) {
+                        return taskCard(
+                            title: task["title"] ?? "",
+                            priority: task["priority"] ?? "",
+                            status: task["status"] ?? "PENDING",
 
-                  return DragTarget<Map>(
-                    onAccept: (draggedTask) {
-                      setState(() {
-                        draggedTask["status"] =
-                            status; // 🔥 CHANGE COLUMN
-                        applyFilters();
-                      });
-                    },
-                    builder: (context, candidateData, rejectedData) {
-                      return statusColumn(
-                        title: status,
-                        count: tasksByStatus.length,
-                        tasks: tasksByStatus.map((task) {
-                          return Draggable(
-                            data: task,
-                            feedback: Material(
-                              child: SizedBox(
-                                width: 250,
-                                child: taskCard(
-                                  title: task["title"],
-                                  project: task["project"],
-                                  team: task["team"],
-                                  priority: task["priority"],
-                                  time: "0:00",
-                                  user: task["user"] ?? "A",
-                                  startDate: task["startDate"],
-                                  endDate: task["endDate"],
-                                  status: task["status"],
-
-                                  onStatusChange: (newStatus) {
-                                    setState(() {
-                                      task["status"] = newStatus; // 🔥 MOVE TASK
-                                      applyFilters();             // 🔥 UPDATE UI
-                                    });
-                                  },
-                                ),
-                              ),
-                            ),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
-                              child: taskCard(
-                                title: task["title"],
-                                project: task["project"],
-                                team: task["team"],
-                                priority: task["priority"],
-                                time: "0:00",
-                                user: task["user"] ?? "A",
-                                startDate: task["startDate"],
-                                endDate: task["endDate"],
-                                status: task["status"],
-
-                                onStatusChange: (newStatus) {
-                                  setState(() {
-                                    task["status"] = newStatus; // 🔥 MOVE TASK
-                                    applyFilters();             // 🔥 UPDATE UI
-                                  });
-                                },
-                              ),
-                            ),
-                            child: taskCard(
-                              title: task["title"],
-                              project: task["project"],
-                              team: task["team"],
-                              priority: task["priority"],
-                              time: task["time"] ?? "0:00",
-                              user: task["user"] ?? "A",
-                              startDate: task["startDate"],
-                              endDate: task["endDate"],
-                              status: task["status"],
-
-                              onStatusChange: (newStatus) {
-                                setState(() {
-                                  task["status"] = newStatus; // 🔥 MOVE TASK
-                                  applyFilters();             // 🔥 UPDATE UI
-                                });
-                              },
-                            ),
+                            task_project: task["task_project"] != null
+                        ? task["task_project"]["name"]
+                            : "",
+                            team: "teamName",
+                            user: (task["assignees"] is List &&
+                            task["assignees"].isNotEmpty)
+                            ? (() {
+                          final member = task["assignees"].firstWhere(
+                                (user) =>
+                            (user["role"] ?? "")
+                                .toString()
+                                .toLowerCase() ==
+                                "member",
+                            orElse: () => null,
                           );
-                        }).toList(),
-                      );
-                    },
-                  );
-                }).toList(),
-              ),
-            )
-                : SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  headerRow(),
-                  Divider(height: 1),
 
-                  ...filteredTasks.map((task) {
-                    return taskRow(
-                      title: task["title"],
-                      project: task["project"],
-                      team: task["team"],
-                      priority: task["priority"],
-                      status: task["status"],
-                      // ✅ IMPORTANT
-                      startDate: task["startDate"],
-                      endDate: task["endDate"],
-                      time: task["time"] ?? "0:00",
-                      user: task["user"] ?? "A",
-                      userName: task["user"] ?? "User",
+                          if (member != null &&
+                              member["first_name"] != null &&
+                              member["first_name"]
+                                  .toString()
+                                  .isNotEmpty) {
+                            return member["first_name"][0]
+                                .toUpperCase();
+                          }
+
+                          return "A";
+                        })()
+                            : "A",
+
+                        start_date:
+                        task["start_date"].toString().split("T")[0],
+
+                        due_date:
+                        task["due_date"].toString().split("T")[0],
+
+                        hours_spent:
+                        task["hours_spent"]?.toString() ?? "0:00",
+
+                        // userName: (task["assignees"] != null &&
+                        // task["assignees"].isNotEmpty)
+                        // ? task["assignees"]
+                        //     .where((user) =>
+                        // user["role"] == "MEMBER")
+                        //     .map<String>((user) =>
+                        // "${user["first_name"] ?? ""} ${user["last_name"] ?? ""}"
+                        //     .trim())
+                        //     .join(", ")
+                        //     : "Unknown User",
+                          onStatusChange: (newStatus) {
+                            setState(() {
+                              task["status"] = newStatus; // 🔥 MOVE TASK
+                              applyFilters();             // 🔥 UPDATE UI
+                            });
+                          },
+                        );
+                      }).toList(),
                     );
                   }).toList(),
-                ],
+                ),
               ),
-            ),
+                  )
+                : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                color: const Color(0XFFF9FAFB),
+                width: 1200, // or your total table width
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    /// 🔥 FIXED HEADER
+                    headerRow(),
+                    /// 🔥 SCROLLABLE BODY
+                    Expanded(
+                      child: ListView(
+                        children: filteredTasks.map((task) {
+                          return taskRow(
+                            title: task["title"] ?? "",
+
+                            task_project:
+                            task["task_project"] != null
+                                ? task["task_project"]["name"]
+                                : "", // TEMP mapping
+                            team:
+                            (task["assignees"] != null &&
+                                task["assignees"].isNotEmpty)
+                                ? task["assignees"]
+                                .map((u) => u["username"])
+                                .toList()
+                                .join(", ")
+                                : "", // until API provides it
+
+                            priority: task["priority"] ?? "",
+                            status: task["status"] ?? "PENDING",
+
+                            start_date:
+                            task["start_date"].toString().split(
+                              "T",
+                            )[0] ??
+                                "",
+                            due_date:
+                            task["due_date"].toString().split(
+                              "T",
+                            )[0] ??
+                                "",
+
+                            hours_spent:
+                            task["hours_spent"]?.toString() ??
+                                "0:00",
+
+                              user: (task["assignees"] is List &&
+                              task["assignees"].isNotEmpty)
+                              ? (() {
+                            final member = task["assignees"].firstWhere(
+                                  (user) =>
+                              (user["role"] ?? "").toString().toLowerCase() == "member",
+                              orElse: () => null,
+                            );
+
+                            if (member != null &&
+                                member["first_name"] != null &&
+                                member["first_name"].toString().isNotEmpty) {
+                              return member["first_name"][0].toUpperCase();
+                            }
+
+                            return "A";
+                          })()
+                              : "A",
+                              userName: (task["assignees"] != null &&
+                              task["assignees"].isNotEmpty)
+                              ? task["assignees"]
+                              .where((user) => user["role"] == "MEMBER")
+                              .map<String>((user) =>
+                              "${user["first_name"] ?? ""} ${user["last_name"] ?? ""}".trim())
+                              .join(", ")
+                              : "Unknown User",
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
           ),
         ],
       ),
     );
   }
 }
-
 Widget _buildSelectableBox({
   required String label,
   required bool selected,

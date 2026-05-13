@@ -5,7 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:practice_app/Widgets/CustomTextField.dart';
 import 'package:practice_app/workspace.dart';
-
+import 'package:provider/provider.dart';
+import 'providers/auth_provider.dart';
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -40,17 +41,33 @@ class _LoginPageState extends State<LoginPage> {
         final access = data["access"];
         final refresh = data["refresh"];
 
-        // save tokens
         final prefs = await SharedPreferences.getInstance();
+
         await prefs.setString("access", access);
         await prefs.setString("refresh", refresh);
 
-        if (!mounted) return;
+        final userResponse = await http.get(
+          Uri.parse("https://zemoworks.com/api/auth/me/"),
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer $access",
+          },
+        );
 
-        // go to next screen (replace with your Home/Projects page)
+        final userData = jsonDecode(userResponse.body);
+
+        await prefs.setInt("userId", userData["id"]);
+        await prefs.setString("username", userData["username"]);
+        await prefs.setString("email", userData["email"]);
+
+        /// ✅ FIXED PROVIDER USAGE
+        Provider.of<AuthProvider>(context, listen: false).login(
+          user: userData,
+          token: access,
+        );
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => Page2()), // replace later
+          MaterialPageRoute(builder: (_) => Page2()),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -106,68 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                     color: Color.fromRGBO(74, 85, 101, 1),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(7),
-                  child: Container(
-                    height: 90,
-                    margin: EdgeInsets.only(right: 15, left: 15, top: 8),
-                    padding: EdgeInsets.all(10), // combine outer+inner margin
-                    decoration: BoxDecoration(
-                      color: Color.fromRGBO(239, 246, 255, 1),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Color(0xFFBEDBFF)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Image.asset(
-                          'assets/images/img_1.png',
-                          height: 41,
-                          width: 46,
-                        ),
-                        SizedBox(width: 10), // spacing between image and texts
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Try Demo Account',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1C398E),
-                                ),
-                              ),
-                              Text(
-                                'Quick access with pre-loaded data',
-                                style: TextStyle(color: Color(0XFF1447E6)),
-                              ),
-                              // SizedBox(height: 3),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                onPressed: () {},
-                                child: Text(
-                                  'Login as Ahmad (Demo)',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF155DFC),
-                                    decoration: TextDecoration.underline,
-                                    height: 2,
-                                    // decorationThickness: 2,
-                                    decorationColor: Color(0xFF155DFC),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+
                 // ----------------- LOGIN FORM -----------------
                 Container(
                   padding: const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 0,),
